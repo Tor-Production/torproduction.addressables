@@ -9,9 +9,19 @@ Open **Project Settings > Tor Production > Addressables Automation**. The provid
 - **Detach** clears the selected GUID and automatic scene opt-in; it does not delete project assets or Addressables state.
 - Reading or opening the provider does not create/repair settings, assets, groups, labels, entries, scenes, or Build Settings rows.
 
+## Inspect a configuration
+
+Select one configuration asset in the Project window. **Group Rules** and **Scene Rules** show existing rules in order, with a source folder path when available. Edit address policies, prefixes, labels, scene mode and category here. **Dependency Analysis** shows the destination for duplicate dependencies. A destination name is editable only when no group identity is stored. A linked group's stored name is a read-only fallback.
+
+Use **Validate Rules** to check the rules, folder paths, type filters and presence of Addressables settings. This check avoids reading live group and label data. Select the asset in Project Settings to check eligibility and run the relevant **Analyze** action to check it against the project.
+
+Expand **Advanced (read-only)** for the latest findings, schema version, folder and group GUIDs, exclusions, type filters and managed scene records. The section starts closed. Unresolved values are retained. After editing, validate again to refresh the findings.
+
+Edits support Unity Undo and Redo. Unity Presets are disabled for this asset type because they can overwrite the schema and managed scene history. The Inspector does not create or reorder rules, assign folder or group identities, or edit type filters. Select a single asset with the current schema to edit it. Opening an older asset does not migrate it.
+
 ## Rules
 
-Group and scene rules identify source folders and destinations by Unity GUID. Display names are retained as diagnostics/fallbacks, not as identity. Use assembly-qualified names for type filters. An empty group type filter includes every loadable, non-folder main asset under that rule.
+Group and scene rules identify source folders and destinations by Unity GUID. Display names are retained as diagnostics and fallbacks. Type filters store assembly-qualified names. An empty group type filter includes every loadable, non-folder main asset under that rule.
 
 Choose relative-path addresses when addresses should converge from folder-relative paths, or the relevant preserve policy when existing/package-managed addresses must survive moves. Required labels can preserve unrelated labels or enforce the exact configured set. Rule overlap, duplicate final addresses, unreadable assets, invalid schemas, and incompatible ownership claims block Apply.
 

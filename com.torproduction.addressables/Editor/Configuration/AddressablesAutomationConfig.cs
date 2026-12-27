@@ -250,6 +250,8 @@ namespace TorProduction.Addressables.Editor {
 	}
 
 	/// <summary>Stores versioned, project-owned rules for Addressables editor automation.</summary>
+	// Presets apply the entire asset, including schema and managed scenes, outside the custom Inspector.
+	[ExcludeFromPreset]
 	[CreateAssetMenu(
 		fileName = "AddressablesAutomationConfig",
 		menuName = "Tor Production/Addressables Automation Config",

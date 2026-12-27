@@ -10,6 +10,7 @@ using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.AddressableAssets.Settings.GroupSchemas;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace TorProduction.Addressables.Editor.Tests {
 	public sealed class PhaseTwoGroupSynchronizationTests {
@@ -568,6 +569,28 @@ namespace TorProduction.Addressables.Editor.Tests {
 			}
 			AssetDatabase.SaveAssets();
 			AssetDatabase.Refresh();
+		}
+
+		[Test]
+		public void InspectorValidation_DoesNotInitializeAnUnrelatedIncompleteGroup() {
+			var group = ScriptableObject.CreateInstance<AddressableAssetGroup>();
+			var config = ScriptableObject.CreateInstance<AddressablesAutomationConfig>();
+			var editor = UnityEditor.Editor.CreateEditor(config);
+			try {
+				// Even the default dependency destination used to trigger a live group name lookup.
+				m_settings.groups.Insert(0, group);
+				var before = JsonUtility.ToJson(group);
+				var root = editor.CreateInspectorGUI();
+				root.Q<AddressablesAutomationConfigEditor.Diagnostics>().Validate();
+				Assert.That(JsonUtility.ToJson(group), Is.EqualTo(before));
+				Assert.That(root.Q<HelpBox>().messageType, Is.EqualTo(HelpBoxMessageType.Info));
+				Assert.That(root.Q<HelpBox>().text, Does.Contain("Analyze"));
+			} finally {
+				m_settings.groups.Remove(group);
+				UnityEngine.Object.DestroyImmediate(editor);
+				UnityEngine.Object.DestroyImmediate(config);
+				UnityEngine.Object.DestroyImmediate(group);
+			}
 		}
 
 		[Test]

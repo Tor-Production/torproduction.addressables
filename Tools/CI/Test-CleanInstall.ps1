@@ -18,7 +18,7 @@ param(
     [string]$PackageGitUrl,
 
     [ValidateRange(1, 10000)]
-    [int]$ExpectedEditModeTestCount = 134,
+    [int]$ExpectedEditModeTestCount = 145,
 
     [switch]$ExcludeSamples,
 
@@ -80,6 +80,20 @@ if ($ExcludeSamples -and -not [string]::IsNullOrWhiteSpace($PackageGitUrl)) {
 if (-not [string]::IsNullOrWhiteSpace($PackageGitUrl) -and
     $PackageGitUrl -notmatch '^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.git\?path=/[^#]+#[A-Za-z0-9_.-]+$') {
     throw "PackageGitUrl must be a pinned GitHub HTTPS UPM path reference: $PackageGitUrl"
+}
+
+# The released preview predates the Inspector suite. A new archive can have the same
+# manifest version, so only the verified release bytes or tag get its original count.
+if (-not $PSBoundParameters.ContainsKey('ExpectedEditModeTestCount')) {
+    $isReleasedPreview = $PackageGitUrl -eq 'https://github.com/Tor-Production/torproduction.addressables.git?path=/com.torproduction.addressables#v0.1.0-preview.3'
+    if ($resolvedPackageArchivePath) {
+        $checksum = Join-Path $repositoryRoot 'Release/com.torproduction.addressables-0.1.0-preview.3.tgz.sha256'
+        $isReleasedPreview = (Get-FileHash -LiteralPath $resolvedPackageArchivePath -Algorithm SHA256).Hash -eq
+            ((Get-Content -LiteralPath $checksum -Raw) -split '\s+')[0]
+    }
+    if ($isReleasedPreview) {
+        $ExpectedEditModeTestCount = 134
+    }
 }
 
 function Assert-TemporaryPath([string]$Path) {

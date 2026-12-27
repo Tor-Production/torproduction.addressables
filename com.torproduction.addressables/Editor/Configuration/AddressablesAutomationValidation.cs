@@ -241,6 +241,12 @@ namespace TorProduction.Addressables.Editor {
 				scope);
 		}
 
+		// Addressables group.Name and group.Guid can fill in missing data on read. The
+		// Inspector checks local rules and settings presence without loading live groups.
+		internal static ConfigurationValidationReport ValidateInspectorRules(AddressablesAutomationConfig config) {
+			return Validate(config, UnityConfigurationAssetResolver.Instance, addressables: null);
+		}
+
 		internal static ConfigurationValidationReport Validate(
 			AddressablesAutomationConfig config,
 			IConfigurationAssetResolver resolver,
@@ -278,7 +284,7 @@ namespace TorProduction.Addressables.Editor {
 					$"Configuration schema {config.SchemaVersion} is newer than supported schema {AddressablesAutomationConfig.CurrentSchemaVersion}.");
 			}
 
-			if (!addressables.Exists) {
+			if (!(addressables?.Exists ?? AddressableAssetSettingsDefaultObject.SettingsExists)) {
 				report.Add(
 					ConfigurationDiagnosticCode.AddressablesSettingsMissing,
 					ConfigurationDiagnosticSeverity.Error,
@@ -618,7 +624,7 @@ namespace TorProduction.Addressables.Editor {
 				return;
 			}
 
-			if (!addressables.Exists) {
+			if (addressables?.Exists != true) {
 				return;
 			}
 
@@ -750,7 +756,7 @@ namespace TorProduction.Addressables.Editor {
 					continue;
 				}
 
-				if (addressables.Exists && !addressables.HasLabel(label)) {
+				if (addressables?.Exists == true && !addressables.HasLabel(label)) {
 					report.Add(
 						ConfigurationDiagnosticCode.LabelNotFound,
 						ConfigurationDiagnosticSeverity.Warning,
@@ -769,7 +775,7 @@ namespace TorProduction.Addressables.Editor {
 				return;
 			}
 
-			if (addressables.Exists && !addressables.HasLabel(categoryLabel)) {
+			if (addressables?.Exists == true && !addressables.HasLabel(categoryLabel)) {
 				report.Add(
 					ConfigurationDiagnosticCode.LabelNotFound,
 					ConfigurationDiagnosticSeverity.Warning,

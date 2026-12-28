@@ -32,6 +32,21 @@ namespace TorProduction.Addressables.Editor {
 			BuildAuthoring(authoring, serializedObject);
 			validate.SetEnabled(config.SchemaVersion == AddressablesAutomationConfig.CurrentSchemaVersion);
 
+			// Moving or deleting a source folder changes validation without editing the rule.
+			void ProjectChanged() {
+				if (config == null) {
+					return;
+				}
+				authoring.Query<SourceFolderField>().ForEach(field => field.Refresh());
+				diagnostics.Invalidate();
+			}
+			root.RegisterCallback<AttachToPanelEvent>(_ => {
+				EditorApplication.projectChanged += ProjectChanged;
+				// A detached Inspector may have missed a move without any change to the GUID.
+				ProjectChanged();
+			});
+			root.RegisterCallback<DetachFromPanelEvent>(_ => EditorApplication.projectChanged -= ProjectChanged);
+
 			// Unity binds the returned tree. Only replace its fields when their paths or schema change,
 			// so typing and Undo keep the active control and Unity's normal serialized edit history.
 			root.TrackSerializedObjectValue(serializedObject, updated => {
@@ -111,10 +126,7 @@ namespace TorProduction.Addressables.Editor {
 			// Binding a whole rule would also expose its serialized identities and nested arrays.
 			for (var index = 0; index < rules.arraySize; index++) {
 				var rule = rules.GetArrayElementAtIndex(index);
-				var source = rule.FindPropertyRelative("m_sourceFolderGuid");
-				var number = index + 1;
-				var heading = Heading(section, $"{number}. {FolderName(source.stringValue)}");
-				heading.TrackPropertyValue(source, property => heading.text = $"{number}. {FolderName(property.stringValue)}");
+				section.Add(new SourceFolderField(rule.FindPropertyRelative("m_sourceFolderGuid"), index + 1));
 				if (scenes) {
 					section.Add(new PropertyField(rule.FindPropertyRelative("m_mode")));
 				}
@@ -124,14 +136,6 @@ namespace TorProduction.Addressables.Editor {
 				section.Add(new PropertyField(rule.FindPropertyRelative(scenes ? "m_category" : "m_labelPolicy")));
 				section.Add(new PropertyField(rule.FindPropertyRelative("m_requiredLabels")));
 			}
-		}
-
-		private static string FolderName(string guid) {
-			if (string.IsNullOrEmpty(guid)) {
-				return "No source folder";
-			}
-			var path = AddressablesAutomationProjectSettingsStore.IsGuid(guid) ? AssetDatabase.GUIDToAssetPath(guid) : null;
-			return !string.IsNullOrEmpty(path) && AssetDatabase.IsValidFolder(path) ? path : "Unresolved source folder";
 		}
 
 		private static void AddDestination(VisualElement parent, SerializedProperty settings) {

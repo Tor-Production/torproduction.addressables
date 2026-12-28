@@ -18,7 +18,7 @@ param(
     [string]$PackageGitUrl,
 
     [ValidateRange(1, 10000)]
-    [int]$ExpectedEditModeTestCount = 145,
+    [int]$ExpectedEditModeTestCount = 152,
 
     [switch]$ExcludeSamples,
 

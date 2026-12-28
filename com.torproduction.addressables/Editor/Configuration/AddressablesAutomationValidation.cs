@@ -478,6 +478,9 @@ namespace TorProduction.Addressables.Editor {
 			}
 		}
 
+		internal static bool IsProjectFolderPath(string path) =>
+			path == "Assets" || path.StartsWith("Assets/", StringComparison.Ordinal);
+
 		private static void ValidateFolder(
 			string guid,
 			string[] excludedFolderGuids,
@@ -515,8 +518,7 @@ namespace TorProduction.Addressables.Editor {
 			}
 
 			path = path.Replace('\\', '/').TrimEnd('/');
-			if (!path.Equals("Assets", StringComparison.Ordinal) &&
-			    !path.StartsWith("Assets/", StringComparison.Ordinal)) {
+			if (!IsProjectFolderPath(path)) {
 				report.Add(
 					ConfigurationDiagnosticCode.SourceFolderOutsideAssets,
 					ConfigurationDiagnosticSeverity.Error,

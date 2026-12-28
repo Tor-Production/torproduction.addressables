@@ -13,11 +13,15 @@ Open **Project Settings > Tor Production > Addressables Automation**. The provid
 
 Select one configuration asset in the Project window. **Group Rules** and **Scene Rules** show existing rules in order, with a source folder path when available. Edit address policies, prefixes, labels, scene mode and category here. **Dependency Analysis** shows the destination for duplicate dependencies. A destination name is editable only when no group identity is stored. A linked group's stored name is a read-only fallback.
 
+Drag a folder from the Project window onto **Source Folder**, or use the field's picker, **Choose…** or **Replace…** and confirm the folder. Only imported folders under **Assets** are eligible. Files, package folders and cancelled selections leave the rule unchanged. If the Inspector has an unfinished edit, finish it and choose the folder again. If another Inspector changed the same source, check the updated path before retrying. **Ping** highlights the folder in the Project window. **Select** makes it the active selection.
+
+Moving or renaming a folder with its Unity metadata updates the displayed path. If the folder is missing, the Inspector keeps its stored GUID. Restore the folder with its original `.meta` file or use **Replace…** to link a folder with a different GUID.
+
 Use **Validate Rules** to check the rules, folder paths, type filters and presence of Addressables settings. This check avoids reading live group and label data. Select the asset in Project Settings to check eligibility and run the relevant **Analyze** action to check it against the project.
 
 Expand **Advanced (read-only)** for the latest findings, schema version, folder and group GUIDs, exclusions, type filters and managed scene records. The section starts closed. Unresolved values are retained. After editing, validate again to refresh the findings.
 
-Edits support Unity Undo and Redo. Unity Presets are disabled for this asset type because they can overwrite the schema and managed scene history. The Inspector does not create or reorder rules, assign folder or group identities, or edit type filters. Select a single asset with the current schema to edit it. Opening an older asset does not migrate it.
+Edits support Unity Undo and Redo. Unity Presets are disabled for this asset type because they can overwrite the schema and managed scene history. The Inspector does not create or reorder rules, assign group identities, or edit type filters. Select a single asset with the current schema to edit it. Opening an older asset does not migrate it.
 
 ## Rules
 
